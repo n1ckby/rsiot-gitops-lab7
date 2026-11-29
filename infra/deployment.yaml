@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerts
+  namespace: gitops42
+  annotations:
+    org.bstu.student.github: n1ckby
+  labels: &labels
+    app: alerts
+    org.bstu.student.id: "230224"
+    org.bstu.variant: "42"
+    org.bstu.course: RSIOT
+    org.bstu.slug: 230224-v42
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: alerts
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/n1ckby/alerts:bootstrap
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8122
+          env:
+            - name: STU_ID
+              value: "230224"
+            - name: STU_VARIANT
+              value: "42"
+            - name: PORT
+              value: "8122"
+            - name: DEVICE_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: alerts-config
+                  key: DEVICE_MODE
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: alerts-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 200m
+              memory: 192Mi
+            limits:
+              cpu: 400m
+              memory: 384Mi
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8122
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8122
+            periodSeconds: 2
