@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/n1ckby/alerts:06f053ba536f42017f0c24b4f3b4befcd277e12d
+          image: ghcr.io/n1ckby/alerts:missing-for-lab
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8122
