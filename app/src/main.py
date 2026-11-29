@@ -51,4 +51,4 @@ def validate_device(device: DeviceCreate):
 
 @app.get("/release")
 def release():
-    return {"app": "alerts", "message": "alerts v1", "commit": os.getenv("APP_VERSION", "dev")}
+    return {"app": "alerts", "message": "alerts v2", "commit": os.getenv("APP_VERSION", "dev")}
